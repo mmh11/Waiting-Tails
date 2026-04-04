@@ -1,120 +1,180 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Box, Container, Grid } from "@mui/material"
+import { AnimatePresence, motion } from "framer-motion"
+import "./App.css"
+import backgroundImage from "./assets/background.png"
+import AboutPage from "./pages/aboutPage"
+import GalleryPage from "./pages/galleryPage"
+import HomePage from "./pages/homePage"
+
+const MotionBox = motion.create(Box)
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [currentPage, setCurrentPage] = useState(0)
+  const [direction, setDirection] = useState(1)
+  const scrollLockRef = useRef(false)
+  const scrollUnlockTimerRef = useRef(null)
+
+  const pages = useMemo(
+    () => [
+      <HomePage key="home" />,
+      <AboutPage key="about" />,
+      <GalleryPage key="gallery" />,
+    ],
+    []
+  )
+
+  useEffect(() => {
+    const handleWheel = (event) => {
+      event.preventDefault()
+
+      if (Math.abs(event.deltaY) < 8) {
+        return
+      }
+
+      if (scrollUnlockTimerRef.current) {
+        window.clearTimeout(scrollUnlockTimerRef.current)
+      }
+
+      if (scrollLockRef.current) {
+        scrollUnlockTimerRef.current = window.setTimeout(() => {
+          scrollLockRef.current = false
+        }, 180)
+        return
+      }
+
+      const nextDirection = event.deltaY > 0 ? 1 : -1
+      const nextPage = Math.min(
+        Math.max(currentPage + nextDirection, 0),
+        pages.length - 1
+      )
+
+      if (nextPage === currentPage) {
+        scrollUnlockTimerRef.current = window.setTimeout(() => {
+          scrollLockRef.current = false
+        }, 180)
+        return
+      }
+
+      scrollLockRef.current = true
+      setDirection(nextDirection)
+      setCurrentPage(nextPage)
+
+      scrollUnlockTimerRef.current = window.setTimeout(() => {
+        scrollLockRef.current = false
+      }, 180)
+    }
+
+    window.addEventListener("wheel", handleWheel, { passive: false })
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel)
+      if (scrollUnlockTimerRef.current) {
+        window.clearTimeout(scrollUnlockTimerRef.current)
+      }
+    }
+  }, [currentPage, pages.length])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+    <Box className="app-shell">
+      <Box
+        aria-hidden="true"
+        className="background-layer"
+        sx={{
+          backgroundImage: `url(${backgroundImage})`,
+        }}
+      />
+
+      <Box className="page-indicator" aria-label="Page indicator">
+        {pages.map((_, index) => (
+          <MotionBox
+            key={`indicator-${index}`}
+            className="page-indicator-dot"
+            animate={
+              currentPage === index
+                ? {
+                    width: 14,
+                    height: 38,
+                    backgroundColor: "#63503B",
+                    opacity: 1,
+                  }
+                : {
+                    width: 14,
+                    height: 14,
+                    backgroundColor: "rgba(255, 247, 240, 0.72)",
+                    opacity: 0.88,
+                  }
+            }
+            transition={{
+              duration: 0.24,
+              ease: "easeOut",
+            }}
+          />
+        ))}
+      </Box>
+
+      <Box className="page-frame">
+        <Container
+          maxWidth={false}
+          disableGutters
+          sx={{
+            px: { xs: 2, sm: 3, md: 6, lg: 8 },
+          }}
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+          <Grid
+            container
+            alignItems="center"
+            justifyContent="center"
+            sx={{
+              minHeight: "100vh",
+            }}
+          >
+            <Grid size={currentPage === pages.length - 1 ? { xs: 12 } : { xs: 12, md: 11, lg: 10, xl: 10 }}>
+              <Box className="copy-stage">
+                <AnimatePresence custom={direction} mode="sync">
+                  <MotionBox
+                    key={currentPage}
+                    custom={direction}
+                    variants={{
+                      enter: (value) => ({
+                        opacity: 0,
+                        y: value > 0 ? 88 : -88,
+                      }),
+                      center: {
+                        opacity: 1,
+                        y: 0,
+                      },
+                      exit: (value) => ({
+                        opacity: 0,
+                        y: value > 0 ? -88 : 88,
+                      }),
+                    }}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{
+                      duration: 0.28,
+                      ease: "easeOut",
+                    }}
+                    sx={{
+                      position: "absolute",
+                      inset: currentPage === pages.length - 1 ? 0 : "0 0 4.75rem",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      textAlign: "center",
+                    }}
+                  >
+                    {pages[currentPage]}
+                  </MotionBox>
+                </AnimatePresence>
+              </Box>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
+    </Box>
   )
 }
 
