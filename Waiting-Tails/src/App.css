@@ -121,7 +121,7 @@
 }
 
 .gallery-card {
-  width: min(94vw, 1800px);
+  width: min(90vw, 1680px);
   height: 90vh;
   padding: 2rem;
   overflow: hidden;
@@ -129,57 +129,11 @@
   background: rgba(255, 255, 255, 0.5);
   border: 1px solid rgba(99, 80, 59, 0.18);
   box-shadow: 0 18px 40px rgba(40, 28, 18, 0.12);
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
-.gallery-sidebar {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 0.35rem 0 0;
-}
-
-.gallery-search-input .MuiOutlinedInput-root {
-  background: rgba(255, 255, 255, 0.72);
-  border-radius: 18px;
-}
-
-.gallery-search-input .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(99, 80, 59, 0.14);
-}
-
-.gallery-search-input .MuiInputBase-input,
-.gallery-search-input .MuiInputAdornment-root {
-  color: #63503b;
-}
-
-.gallery-select .MuiOutlinedInput-root {
-  background: rgba(255, 255, 255, 0.72);
-  border-radius: 18px;
-  color: #63503b;
-}
-
-.gallery-select .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(99, 80, 59, 0.14);
-}
-
-.gallery-select .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
-.gallery-select .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: #63503b;
-}
-
-.gallery-select .MuiInputLabel-root,
-.gallery-select .MuiSvgIcon-root {
-  color: #8a6f55;
-}
-
-.gallery-select .MuiInputLabel-root.Mui-focused {
-  color: #63503b;
 }
 
 .gallery-main {
+  width: 100%;
   min-width: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -511,7 +465,6 @@
 
   .gallery-card {
     width: 100%;
-    grid-template-columns: 1fr;
     padding: 1.35rem;
     border-radius: 22px;
   }
@@ -579,5 +532,4 @@
   .animal-name {
     font-size: 1.35rem;
   }
-
 }

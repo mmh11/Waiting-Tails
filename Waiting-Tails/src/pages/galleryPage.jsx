@@ -1,185 +1,72 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import NavigateBeforeRoundedIcon from "@mui/icons-material/NavigateBeforeRounded"
 import NavigateNextRoundedIcon from "@mui/icons-material/NavigateNextRounded"
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded"
-import { Box, Chip, IconButton, Stack, Typography } from "@mui/material"
+import { Box, Chip, CircularProgress, IconButton, Stack, Typography } from "@mui/material"
 import Popup from "../components/popup"
-import SideBar from "../components/sideBar"
-import testCatImage from "../assets/testcat.png"
-import testPaintingImage from "../assets/testpaint.png"
-
-const exampleAnimals = [
-    {
-        name: "Mochi",
-        type: "Cat",
-        gender: "Female",
-        age: "2 years old",
-        animalId: "WT-C-001",
-        sourceCode: "SRC-MEL-CAT-014",
-        microchipNumber: "956000015432189",
-        adoptionUrl: "https://example.org/adoption/mochi",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Luna",
-        type: "Cat",
-        gender: "Female",
-        age: "1 year old",
-        animalId: "WT-C-002",
-        sourceCode: "SRC-MEL-CAT-015",
-        microchipNumber: "956000015432190",
-        adoptionUrl: "https://example.org/adoption/luna",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Milo",
-        type: "Cat",
-        gender: "Male",
-        age: "3 years old",
-        animalId: "WT-C-003",
-        sourceCode: "SRC-MEL-CAT-016",
-        microchipNumber: "956000015432191",
-        adoptionUrl: "https://example.org/adoption/milo",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Peach",
-        type: "Cat",
-        gender: "Female",
-        age: "8 months old",
-        animalId: "WT-C-004",
-        sourceCode: "SRC-MEL-CAT-017",
-        microchipNumber: "956000015432192",
-        adoptionUrl: "https://example.org/adoption/peach",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Olive",
-        type: "Cat",
-        gender: "Female",
-        age: "4 years old",
-        animalId: "WT-C-005",
-        sourceCode: "SRC-MEL-CAT-018",
-        microchipNumber: "956000015432193",
-        adoptionUrl: "https://example.org/adoption/olive",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Bean",
-        type: "Cat",
-        gender: "Male",
-        age: "10 months old",
-        animalId: "WT-C-006",
-        sourceCode: "SRC-MEL-CAT-019",
-        microchipNumber: "956000015432194",
-        adoptionUrl: "https://example.org/adoption/bean",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Poppy",
-        type: "Cat",
-        gender: "Female",
-        age: "5 years old",
-        animalId: "WT-C-007",
-        sourceCode: "SRC-MEL-CAT-020",
-        microchipNumber: "956000015432195",
-        adoptionUrl: "https://example.org/adoption/poppy",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Nori",
-        type: "Cat",
-        gender: "Male",
-        age: "2 years old",
-        animalId: "WT-C-008",
-        sourceCode: "SRC-MEL-CAT-021",
-        microchipNumber: "956000015432196",
-        adoptionUrl: "https://example.org/adoption/nori",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    {
-        name: "Clover",
-        type: "Cat",
-        gender: "Female",
-        age: "6 months old",
-        animalId: "WT-C-009",
-        sourceCode: "SRC-MEL-CAT-022",
-        microchipNumber: "956000015432197",
-        adoptionUrl: "https://example.org/adoption/clover",
-        photoImage: testCatImage,
-        paintingImage: testPaintingImage,
-    },
-    
-]
+import { fetchAnimals } from "../helpers/apiFetch"
 
 const animalsPerPage = 6
 
 export default function GalleryPage() {
+    const [animals, setAnimals] = useState([])
     const [selectedAnimal, setSelectedAnimal] = useState(null)
     const [galleryPage, setGalleryPage] = useState(1)
-    const [searchTerm, setSearchTerm] = useState("")
-    const [animalType, setAnimalType] = useState("all")
-    const [animalGender, setAnimalGender] = useState("all")
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
 
-    const filteredAnimals = exampleAnimals.filter((animal) => {
-        const matchesName = animal.name
-            .toLowerCase()
-            .includes(searchTerm.trim().toLowerCase())
-        const matchesType = animalType === "all" || animal.type === animalType
-        const matchesGender = animalGender === "all" || animal.gender === animalGender
+    useEffect(() => {
+        async function loadAnimals() {
+            try {
+                const data = await fetchAnimals()
+                setAnimals(data)
+            } catch (err) {
+                console.error(err)
+                setError(err.message)
+            } finally {
+                setLoading(false)
+            }
+        }
 
-        return matchesName && matchesType && matchesGender
-    })
+        loadAnimals()
+    }, [])
 
-    const totalPages = Math.max(1, Math.ceil(filteredAnimals.length / animalsPerPage))
+    const totalPages = Math.max(1, Math.ceil(animals.length / animalsPerPage))
     const safeGalleryPage = Math.min(galleryPage, totalPages)
-    const currentAnimals = filteredAnimals.slice(
+    const currentAnimals = animals.slice(
         (safeGalleryPage - 1) * animalsPerPage,
         safeGalleryPage * animalsPerPage
     )
-
-    const handleSearchChange = (event) => {
-        setSearchTerm(event.target.value)
-        setGalleryPage(1)
-    }
-
-    const handleAnimalTypeChange = (event) => {
-        setAnimalType(event.target.value)
-        setGalleryPage(1)
-    }
-
-    const handleAnimalGenderChange = (event) => {
-        setAnimalGender(event.target.value)
-        setGalleryPage(1)
-    }
 
     return (
         <>
             <Box className="gallery-shell">
                 <Box className="gallery-card">
-                    <SideBar
-                        searchTerm={searchTerm}
-                        onSearchChange={handleSearchChange}
-                        animalType={animalType}
-                        onAnimalTypeChange={handleAnimalTypeChange}
-                        animalGender={animalGender}
-                        onAnimalGenderChange={handleAnimalGenderChange}
-                        resultCount={filteredAnimals.length}
-                    />
-
                     <Box className="gallery-main">
                         <Box className="gallery-grid">
-                            {currentAnimals.map((animal) => (
+                            {loading && (
+                                <Box className="gallery-empty-state">
+                                    <CircularProgress sx={{ color: "#63503B", mb: 2 }} />
+                                    <Typography className="gallery-empty-title">
+                                        Loading animals...
+                                    </Typography>
+                                </Box>
+                            )}
+
+                            {error && !loading && (
+                                <Box className="gallery-empty-state">
+                                    <Typography className="gallery-empty-title">
+                                        Failed to load animals
+                                    </Typography>
+                                    <Typography className="gallery-empty-copy">
+                                        {error}
+                                    </Typography>
+                                </Box>
+                            )}
+
+                            {!loading && !error && currentAnimals.map((animal) => (
                                 <Box
-                                    key={animal.animalId}
+                                    key={animal.id}
                                     component="button"
                                     type="button"
                                     onClick={() => setSelectedAnimal(animal)}
@@ -190,13 +77,13 @@ export default function GalleryPage() {
                                             <Box className="animal-image-track">
                                                 <Box
                                                     component="img"
-                                                    src={animal.paintingImage}
+                                                    src={animal.painting_preview_url}
                                                     alt={`${animal.name} painting`}
                                                     className="animal-image"
                                                 />
                                                 <Box
                                                     component="img"
-                                                    src={animal.photoImage}
+                                                    src={animal.photo_url}
                                                     alt={`${animal.name} photo`}
                                                     className="animal-image"
                                                 />
@@ -240,13 +127,13 @@ export default function GalleryPage() {
                                 </Box>
                             ))}
 
-                            {currentAnimals.length === 0 && (
+                            {!loading && !error && currentAnimals.length === 0 && (
                                 <Box className="gallery-empty-state">
                                     <Typography className="gallery-empty-title">
                                         No animals found
                                     </Typography>
                                     <Typography className="gallery-empty-copy">
-                                        Try a different name to see available profiles.
+                                        Add animals in Supabase to populate the gallery.
                                     </Typography>
                                 </Box>
                             )}
@@ -255,7 +142,7 @@ export default function GalleryPage() {
                         <Box className="gallery-pagination">
                             <IconButton
                                 onClick={() => setGalleryPage((value) => Math.max(value - 1, 1))}
-                                disabled={safeGalleryPage === 1}
+                                disabled={safeGalleryPage === 1 || loading || Boolean(error)}
                                 className="gallery-pagination-button"
                                 aria-label="Previous gallery page"
                             >
@@ -268,7 +155,7 @@ export default function GalleryPage() {
 
                             <IconButton
                                 onClick={() => setGalleryPage((value) => Math.min(value + 1, totalPages))}
-                                disabled={safeGalleryPage === totalPages}
+                                disabled={safeGalleryPage === totalPages || loading || Boolean(error)}
                                 className="gallery-pagination-button"
                                 aria-label="Next gallery page"
                             >

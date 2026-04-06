@@ -21,8 +21,8 @@ export default function Popup({ animal, open, onClose }) {
     }
 
     const images = [
-        { label: "Painting", src: animal.paintingImage },
-        { label: "Photo", src: animal.photoImage },
+        { label: "Painting", src: animal.painting_preview_url },
+        { label: "Photo", src: animal.photo_url },
     ]
 
     const handlePrev = () => {
@@ -43,9 +43,9 @@ export default function Popup({ animal, open, onClose }) {
         { label: "Type", value: animal.type },
         { label: "Gender", value: animal.gender },
         { label: "Age", value: animal.age },
-        { label: "Animal ID", value: animal.animalId },
-        { label: "Source Code", value: animal.sourceCode },
-        { label: "Microchip Number", value: animal.microchipNumber },
+        { label: "Animal ID", value: animal.id },
+        { label: "Source Code", value: animal.source_code },
+        { label: "Microchip Number", value: animal.microchip_number || "Not provided" },
     ]
 
     return (
@@ -148,7 +148,7 @@ export default function Popup({ animal, open, onClose }) {
                             </Box>
 
                             <Link
-                                href={animal.adoptionUrl}
+                                href={animal.adoption_url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="popup-link"
